@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Searched Products</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #f2f3f5;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .product-card {
+      display: flex;
+      gap: 20px;
+      background: white;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .product-card:hover {
+      transform: scale(1.01);
+    }
+
+    .product-card img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .info {
+      flex-grow: 1;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .price {
+      color: #e63946;
+      font-size: 20px;
+      margin-top: 10px;
+    }
+
+    .loading {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #444;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+    <div id="loading" class="loading">Loading results...</div>
+    <div id="products"></div>
+  </div>
+
+  <script type="module">
+    // --------------------
+    // Firebase Setup
+    // --------------------
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.1/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.1/firebase-database.js";
+
+    
+  // Your Firebase Config (yaha tera config aa jayega)
+  const firebaseConfig = {
+  apiKey: "AIzaSyCA_H8mTHSPGKZxmadwDAHZfEcS3pqvLMY",
+  authDomain: "swadeshi-84d03.firebaseapp.com",
+  databaseURL: "https://swadeshi-84d03-default-rtdb.firebaseio.com",
+  projectId: "swadeshi-84d03",
+  storageBucket: "swadeshi-84d03.firebasestorage.app",
+  messagingSenderId: "1047926315874",
+  appId: "1:1047926315874:web:1a20eca775794903aaaa3b"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // --------------------
+    // Read IDs from URL
+    // --------------------
+    const params = new URLSearchParams(window.location.search);
+    const idsParam = params.get("ids");
+    const ids = idsParam ? idsParam.split(",") : [];
+
+    const productsDiv = document.getElementById("products");
+    const loading = document.getElementById("loading");
+
+    if (ids.length === 0) {
+      loading.innerText = "No products found.";
+    } else {
+      loadProducts();
+    }
+
+    // --------------------
+    // Load Products one-by-one
+    // --------------------
+    async function loadProducts() {
+      loading.style.display = "block";
+      productsDiv.innerHTML = "";
+
+      for (let id of ids) {
+        const productRef = ref(db, "products/" + id);
+        const snap = await get(productRef);
+
+        if (snap.exists()) {
+          const p = snap.val();
+          showProduct(id, p);
+        }
+      }
+
+      loading.style.display = "none";
+    }
+
+    // --------------------
+    // Create Product Card
+    // --------------------
+    function showProduct(id, p) {
+      const div = document.createElement("div");
+      div.className = "product-card";
+
+      // CLICK → product.html?id=PRODUCT_ID
+      div.onclick = () => {
+        window.location.href = `product.html?id=${id}`;
+      };
+
+      // Thumbnail = first media image
+      const thumbnail = p.media && p.media.length > 0 ? p.media[0] : "";
+
+      div.innerHTML = `
+            <img src="${thumbnail}" alt="Product">
+            <div class="info">
+                <div class="title">${p.title}</div>
+                <div>${p.description?.slice(0, 80) || ""}...</div>
+                <div class="price">₹${p.price}</div>
+            </div>
+        `;
+
+      productsDiv.appendChild(div);
+    }
+  </script>
+
+</body>
+
+</html>

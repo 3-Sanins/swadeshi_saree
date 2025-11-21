@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product</title>
+<link rel="stylesheet" href="product.css">
+<!-- <script src="https://cdn.jsdelivr.net/npm/@xenova/transformers@2.13.0/dist/transformers.min.js"></script> -->
+<script>
+  // Polyfill (as in your original code)
+  window.process = { env: { TRANSFORMERS_CACHE: 'https://huggingface.co/Xenova' } };
+</script>
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<header class="navbar">
+    <div class="logo">Dost Ki Shop</div>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search products...">
+        <button onclick="handleSearchClick()">Search</button>
+
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- LEFT SIDE GALLERY -->
+    <div class="left">
+        <div class="main-img" id="mainImageBox">
+            <img id="mainImage" src="" alt="">
+        </div>
+
+        <div class="thumbs" id="thumbContainer"></div>
+    </div>
+
+    <!-- RIGHT SIDE PRODUCT INFO -->
+    <div class="right">
+        <div class="category" id="category"></div>
+        <div class="title" id="title"></div>
+        <div class="price" id="price"></div>
+        <div class="desc" id="description"></div>
+
+        <div class="buy-box">
+            <button class="buy-btn">Add to Cart</button>
+            <button class="buy-btn buy-now">Buy Now</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- RELATED PRODUCTS -->
+<h2 class="related-heading">Related Products</h2>
+<div class="related-box" id="relatedProducts"></div>
+
+<!-- IMAGE ZOOM MODAL -->
+<div class="modal" id="zoomModal">
+    <span class="closeModal" onclick="closeModal()">×</span>
+    <img id="zoomedImage" src="">
+</div>
+<div id="zoomModal">
+    <button class="nav-btn left" onclick="prevImage()">&#10094;</button>
+    <img id="zoomedImage">
+    <button class="nav-btn right" onclick="nextImage()">&#10095;</button>
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+
+
+
+<script src="product.js"></script>
+
+
+</body>
+</html>
